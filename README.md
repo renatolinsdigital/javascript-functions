@@ -1,684 +1,1228 @@
-# Javascript functions - Essential notes by Renato Lins
+# JavaScript functions
 
-JavaScript functions make up the essential 20% of code knowledge that brings about 80% of effectiveness in using the language. They empower developers by letting them bundle and reuse code, acting as the key element in creating projects that are not just functional but also neat, well-organized, and super efficient. In this guide, I'll share some essential points about JavaScript functions that might help in understanding the language better and serve as the foundation for good coding practices.
+*Essential notes by Renato Lins*
+
+JavaScript functions are the essential 20% of the language that delivers about 80% of the results. They let you bundle code into reusable pieces, and almost everything else in JavaScript (objects, events, asynchronous code) is built on top of them. In this guide, I'll share the essential points about functions, from basic syntax to closures and async/await, to help you understand the language better and build a foundation for good coding practices.
+
+**How to read this guide:** the sections build on each other, so reading them in order works best. Most snippets run as-is in Node.js or in a browser console. A few use placeholder functions (like `getUser`) or the DOM to illustrate an idea, and those are pointed out where they appear.
 
 ## Table of Contents
 
+**Part 1 - Foundations**
+
 1. [Function Basics](#1-function-basics)
-2. [Function Hoisting](#2-function-hoisting)
-3. [Scope I - Function Scope and Context](#3-scope-i---function-scope-and-context)
-4. [Higher-Order Functions](#4-higher-order-functions)
-5. [Closures](#5-closures)
-6. [Callbacks and Asynchronous JavaScript](#6-callbacks-and-asynchronous-javascript)
-7. [Default Parameters and Rest Parameters (ES6 Features)](#7-default-parameters-and-rest-parameters-es6-features)
-8. [IIFE (Immediately Invoked Function Expression)](#8-iife-immediately-invoked-function-expression)
-9. [Recursion](#9-recursion)
-10. [Scope II - The Methods .call, .apply, and .bind](#10-scope-ii---the-methods-call-apply-and-bind)
-11. [Generator Functions](#11-generator-functions)
-12. [Promises, Async-Await, and How They Relate to Functions](#12-promises-async-await-and-how-they-relate-to-functions)
-13. [Function Currying](#13-function-currying)
-14. [Memoization](#14-memoization)
-15. [Prototype and Functions as Object Constructors](#15-prototype-and-functions-as-object-constructors)
-16. [Closures and Data Privacy](#16-closures-and-data-privacy)
-17. [Closures and Functional Programming](#17-closures-and-functional-programming)
-18. [Closures and Event Handling](#18-closures-and-event-handling)
-19. [The 'Event Loop' and How It Relates to Function Calls](#19-the-event-loop-and-how-it-relates-to-function-calls)
-20. [Functions as First-Class Citizens](#20-functions-as-first-class-citizens)
+2. [Parameters and Arguments](#2-parameters-and-arguments)
+3. [Hoisting](#3-hoisting)
+
+**Part 2 - Scope and `this`**
+
+4. [Scope](#4-scope)
+5. [IIFE (Immediately Invoked Function Expression)](#5-iife-immediately-invoked-function-expression)
+6. [`this`: Regular vs. Arrow Functions](#6-this-regular-vs-arrow-functions)
+7. [Controlling `this` with `call`, `apply`, and `bind`](#7-controlling-this-with-call-apply-and-bind)
+8. [Constructor Functions and Prototypes](#8-constructor-functions-and-prototypes)
+
+**Part 3 - Functions as Values**
+
+9. [Functions as First-Class Citizens](#9-functions-as-first-class-citizens)
+10. [Higher-Order Functions](#10-higher-order-functions)
+11. [Closures](#11-closures)
+
+**Part 4 - Function Techniques**
+
+12. [Pure Functions and Side Effects](#12-pure-functions-and-side-effects)
+13. [Currying and Partial Application](#13-currying-and-partial-application)
+14. [Function Composition](#14-function-composition)
+15. [Memoization](#15-memoization)
+16. [Recursion](#16-recursion)
+17. [Generator Functions](#17-generator-functions)
+
+**Part 5 - Asynchronous Functions**
+
+18. [Callbacks](#18-callbacks)
+19. [The Event Loop](#19-the-event-loop)
+20. [Promises and async/await](#20-promises-and-asyncawait)
+
+**Wrapping Up**
+
+21. [Common Mistakes](#21-common-mistakes)
+22. [Conclusion](#conclusion)
 
 ---
 
-### 1. Function basics
+## Part 1 - Foundations
 
-There are two common ways to define functions in JavaScript: function declarations and function expressions.
+### 1. Function Basics
 
-__Function Declaration:__ A function declaration is a way to define a function with the function keyword, followed by the function name, a list of parameters enclosed in parentheses, and a block of code enclosed in curly braces.
+A function is a reusable block of code: it receives some input, does some work, and can return a result. There are two common ways to define one: function declarations and function expressions.
+
+**Function declaration:** the `function` keyword, followed by a name, a list of parameters in parentheses, and a body in curly braces.
 
 ```javascript
 // Defining the function
 function add(x, y) {
   // Calculating the sum of x and y
   const sum = x + y;
-  
+
   // Returning the calculated sum
   return sum;
 }
 
-// Calling the function and storing the returned value on a 'const'
+// Calling the function and storing the returned value in a 'const'
 const mySum = add(3, 7);
 
-// Displaying the result
-console.log(mySum) // Output: 10
+console.log(mySum); // Output: 10
 ```
 
 In this example:
 
-* __add__ is the function name
-* __(x, y)__ are the parameters or 'placeholders' that represent the data that the function is receiving when called
-* __const sum = x + y;__ represents the function body, where the actual code is executed
-* __return sum;__ is result returned after the code is executed
+* `add` is the function name
+* `(x, y)` are the **parameters**: placeholders for the data the function receives
+* `3` and `7` are the **arguments**: the actual values passed in when the function is called
+* `const sum = x + y;` is the function body, where the work happens
+* `return sum;` sends the result back to whoever called the function
 
-In JavaScript, a function declaration must have a name. The syntax for a function declaration includes the ```function``` keyword followed by the name of the function, a list of parameters enclosed in parentheses, and a block of code enclosed in curly braces. This idea is not true for function expressions (they are nameless), as we will see next.
+**Referencing vs. calling:** `add` (no parentheses) refers to the function itself, as a value. `add(3, 7)` *calls* it and gives you its result. This difference becomes important once we start passing functions around (sections 9 and 10).
 
-__Function Expression:__ A function expression is another way to define a function by assigning it to a variable. This can be done using the function keyword or the more modern arrow function syntax (=>).
+**Return values:** `return` ends the function immediately and hands back a value. A function without a `return` (or with an empty `return;`) returns `undefined`.
 
 ```javascript
-// Example 1 - Using function keyword
+function logMessage(message) {
+  console.log(message);
+  // no return statement
+}
 
-// Defining the function while storing it as a value (as part of an expression)
-const subtract = function(x, y) {
+const result = logMessage("Hi"); // prints "Hi"
+console.log(result); // Output: undefined
+```
+
+**Function expression:** a function created as a value and assigned to a variable. You can write it with the `function` keyword or with the more modern arrow syntax (`=>`).
+
+```javascript
+// Example 1 - Using the function keyword
+
+// Defining the function as a value (as part of an expression)
+const subtract = function (x, y) {
   return x - y;
 };
 
-// Calling the function and storing the returned value on a 'const'
 const mySubtract = subtract(7, 3);
-
-// Displaying the result
-console.log(mySubtract) // Output: 4
-```
-
-```javascript
-// Example 2 - arrow function with the arrow syntax
-
-// Also defining the function and storing it as a value
-const subtract = (x, y) => x - y;
-
-// Calling the arrow function (nothing changes)
-const mySubtract = subtract(7, 3);
-
-// Displaying the result
 console.log(mySubtract); // Output: 4
 ```
 
-In both examples, the functions themselves are nameless, yet we can reference them by associating them to values. Consequently, we call ```subtract()``` as if it were a function, while, in reality, it is a variable storing a nameless function expression. The term "nameless" refers to the fact that the functions themselves don't have a separate identifier, but they are effectively named through the variables to which they are assigned.
+```javascript
+// Example 2 - Using the arrow syntax
 
-__Function declaration vs. function expressions:__ For routine programming tasks, functions can be declared using either named or anonymous approaches. Named functions are particularly beneficial for self-referencing, such as in recursive functions, and they contribute to clearer stack traces during debugging, potentially easing the identification of functions causing issues. In the majority of scenarios, there is no substantial performance difference between named and anonymous functions. Modern JavaScript engines are optimized to efficiently handle both types. However, in certain extreme cases, named functions might exhibit a marginal speed advantage due to potential optimizations in specific JavaScript engines. Nevertheless, arrow functions are often preferred not just for their modern and concise syntax but also for their predictability, especially when developers navigate thru concepts like __hoisting__ and __context__ as we will see later on.
+const subtract = (x, y) => x - y;
 
-__Types of arrow functions:__ Arrow functions provide a concise syntax for writing functions. There are two main forms of arrow functions: the short syntax for one-liner functions, and the long syntax for functions with multiple statements or requiring a more explicit structure.
+// Calling it looks exactly the same
+const mySubtract = subtract(7, 3);
+console.log(mySubtract); // Output: 4
+```
 
-* Short Syntax (One-Liner Arrow Functions as seen previously): Here the ```return``` statement is implicit and does not require curly braces.
+In both examples the function is **anonymous**: there is no name after the `function` keyword. We reach it through the variable `subtract`, which holds the function as its value. JavaScript also copies the variable's name onto the function, so `subtract.name` is `"subtract"` and that name appears in error stack traces.
+
+A function expression *can* have its own name too. That name is only visible inside the function, which is handy for recursion:
 
 ```javascript
-// Short syntax for squaring a number
+const factorial = function fact(n) {
+  return n <= 1 ? 1 : n * fact(n - 1);
+};
+
+console.log(factorial(4)); // Output: 24
+```
+
+**Declaration or expression?** Both work for everyday tasks, and modern engines run them equally fast. The practical differences are:
+
+* **Hoisting:** declarations can be called before the line where they are written; expressions cannot (section 3).
+* **`this`:** arrow functions handle `this` differently from regular functions (section 6).
+
+A common style is to use declarations for main, named building blocks and `const` with arrow functions for short helpers and callbacks. Whatever you choose, be consistent.
+
+**Arrow function syntax:** arrow functions come in two forms.
+
+**Concise body (one-liners):** the expression after `=>` is returned automatically (an *implicit return*). No curly braces, no `return` keyword.
+
+```javascript
 const square = (x) => x * x;
+
+// With exactly one parameter, the parentheses are optional
+const double = x => x * 2;
+
+// With no parameters, empty parentheses are required
+const getRandom = () => Math.random();
 ```
 
-* Long Syntax (Block Body Arrow Functions): The long syntax is used when a function requires multiple statements or a more explicit structure. It involves using curly braces ```{}``` to define a block of code. The ```return``` statement is needed explicitly if the function is expected to return a value.
+**Block body:** curly braces `{}` allow multiple statements. In this form, `return` is required if you want to return a value.
 
 ```javascript
-// Long syntax for a function with conditional logic
 const greet = (timeOfDay) => {
-  if (timeOfDay === 'morning') {
-    return 'Good morning!';
-  } else {
-    return 'Hello!';
+  if (timeOfDay === "morning") {
+    return "Good morning!";
   }
+  return "Hello!";
 };
+
+console.log(greet("morning")); // Output: Good morning!
+```
+
+**Gotcha:** to return an object from a one-liner, wrap it in parentheses. Otherwise, JavaScript reads the curly braces as a block body.
+
+```javascript
+// Wrong: the braces are read as a block, so this returns undefined
+const makeUserWrong = (name) => { name: name };
+
+// Right: the parentheses make it an object
+const makeUser = (name) => ({ name: name });
+
+console.log(makeUserWrong("Ada")); // Output: undefined
+console.log(makeUser("Ada"));      // Output: { name: 'Ada' }
 ```
 
 ---
 
-### 2. Function Hoisting
+### 2. Parameters and Arguments
 
-Function hoisting is a behavior in JavaScript where function declarations are moved to the top of their containing scope during the compilation phase. This means that you can call a function before its actual declaration in the code, and the JavaScript engine will still recognize and execute the function call correctly.
+ES6 (2015) added several features that make function inputs more flexible. First, it helps to know how JavaScript treats arguments by default.
 
-In the provided example:
-
-```javascript
-greet("Alice"); // This works even though the function is called before its declaration.
-
-function greet(name) {
-    console.log(`Hello, ${name}!`);
-}
-```
-
-The ```greet``` function is called before its declaration, which might seem counterintuitive in other programming languages. However, due to hoisting, during the compilation phase, the JavaScript engine moves the entire function declaration to the top of its scope. Therefore, by the time the code is executed, the function greet is already available, and the function call works as expected. The equivalent hoisted version of the code would be:
+**Missing and extra arguments:** JavaScript doesn't check how many arguments you pass. Missing ones become `undefined`; extra ones are ignored.
 
 ```javascript
-function greet(name) {
-    console.log(`Hello, ${name}!`);
+function describe(name, age) {
+  return `${name} is ${age}`;
 }
 
-greet("Alice"); 
+console.log(describe("Ana"));           // Output: Ana is undefined
+console.log(describe("Ana", 30, true)); // Output: Ana is 30
 ```
 
-This behavior applies specifically to function declarations (using the function keyword). It does not apply to function expressions or arrow functions. While function declarations are fully hoisted and can be used before their declaration, function expressions and arrow functions are only partially hoisted. The variable declarations are hoisted, but the function assignments are not, leading to potential errors if accessed before actual declaration:
+**Default parameters:** set a fallback value that is used when an argument is missing.
 
 ```javascript
-// This will result in an error
-greet("Alice"); // Error: Cannot access 'greet' before initialization
+function greet(name = "User") {
+  return `Hello, ${name}!`;
+}
 
-const greet = function(name) {
-    console.log(`Hello, ${name}!`);
-};
+console.log(greet());       // Output: Hello, User!
+console.log(greet("John")); // Output: Hello, John!
 ```
 
-Assigning function expressions to ```let``` and ```const``` is not just preferable because they represent modern ways of declaring variables, but also because they enforce more predictable scenarios when we only call functions after they are defined. The error mentioned above arises when encountering the concept of the 'Temporal Dead Zone (TDZ)'. The TDZ is a period during which accessing a variable or constant before its actual declaration results in an error.
+Defaults only kick in for `undefined`. Passing `null` counts as a value: `greet(null)` returns `"Hello, null!"`.
+
+**Rest parameters:** `...` before the last parameter collects all remaining arguments into a real array.
 
 ```javascript
-// Trying to access the variable before declaration
-console.log(name); // ReferenceError: Cannot access 'name' before initialization
+function sum(...numbers) {
+  // 'numbers' is an array with all the arguments passed in
+  return numbers.reduce((total, n) => total + n, 0);
+}
 
-// Declaration and assignment in the same scope
-const name = "Alice";
-
-// Now accessing the variable after declaration
-console.log(name); // Outputs: Alice
+console.log(sum(1, 2, 3));        // Output: 6
+console.log(sum(10, 20, 30, 40)); // Output: 100
 ```
+
+**Spread syntax:** the same `...` does the opposite when *calling* a function: it expands an array into individual arguments. Rest gathers, spread expands.
+
+```javascript
+const scores = [12, 45, 7];
+
+console.log(Math.max(...scores)); // Output: 45
+// Same as: Math.max(12, 45, 7)
+```
+
+**Destructured parameters (options objects):** when a function needs several settings, accept a single object and unpack it right in the parameter list. Arguments get names, their order stops mattering, and each one can have its own default.
+
+```javascript
+function createUser({ name, role = "viewer", active = true }) {
+  return `${name} (${role}, ${active ? "active" : "inactive"})`;
+}
+
+console.log(createUser({ name: "Ana" }));
+// Output: Ana (viewer, active)
+
+console.log(createUser({ role: "admin", name: "Bob" }));
+// Output: Bob (admin, active)
+```
+
+Compare that with `createUser("Bob", "admin", true)`, where you need to remember what each position means.
 
 ---
 
-### 3. Scope I - Function scope and context
+### 3. Hoisting
 
-JavaScript has three main scopes: global, local/function and block scopes. Variables declared inside a function are only accessible within that function scope, creating a localized environment.
+Before running your code, the JavaScript engine scans each scope and registers its declarations. As a result, **function declarations can be called before the line where they appear**. A common way to picture this is that the declaration is "moved to the top" of its scope. The code isn't literally moved, but the effect is the same.
+
+```javascript
+greet("Alice"); // Works! Output: Hello, Alice!
+
+function greet(name) {
+  console.log(`Hello, ${name}!`);
+}
+```
+
+The engine treats this as if you had written:
+
+```javascript
+function greet(name) {
+  console.log(`Hello, ${name}!`);
+}
+
+greet("Alice");
+```
+
+**Function expressions and arrow functions don't work this way.** Only the variable is hoisted, not the function assigned to it. What happens next depends on how the variable was declared:
+
+```javascript
+// With const or let: ReferenceError
+sayHi("Alice");
+// ReferenceError: Cannot access 'sayHi' before initialization
+
+const sayHi = function (name) {
+  console.log(`Hi, ${name}!`);
+};
+```
+
+```javascript
+// With var: TypeError (the variable exists, but it's still undefined)
+sayHello("Alice");
+// TypeError: sayHello is not a function
+
+var sayHello = function (name) {
+  console.log(`Hello, ${name}!`);
+};
+```
+
+**The Temporal Dead Zone (TDZ):** `let` and `const` variables exist from the start of their scope, but you can't use them until the line that declares them has run. That stretch is the TDZ, and touching the variable inside it throws a `ReferenceError`:
+
+```javascript
+console.log(userName);
+// ReferenceError: Cannot access 'userName' before initialization
+
+const userName = "Alice";
+
+console.log(userName); // Output: Alice
+```
+
+This is one reason to prefer `const`/`let` over `var`. With `var`, reading a variable too early silently gives you `undefined`. With `let`/`const`, you get a clear error right away, which pushes you toward the healthy habit of defining things before using them.
+
+---
+
+## Part 2 - Scope and `this`
+
+### 4. Scope
+
+Scope decides where a variable can be accessed. JavaScript has three main kinds:
+
+* **Global scope:** variables declared outside any function or block are accessible everywhere.
+* **Function scope:** variables declared inside a function are only accessible inside that function.
+* **Block scope:** variables declared with `let` or `const` inside a block (any `{ }`, such as an `if` or a `for`) are only accessible inside that block. `var` ignores blocks and belongs to the whole function, another reason to avoid it.
 
 ```javascript
 function printMessage() {
-    const message = "Hello!";
-    console.log(message); // "Hello!" is printed.
+  const message = "Hello!";
+  console.log(message); // Output: Hello!
 }
 
-console.log(message); // Throws an error, 'message' is not defined.
+printMessage();
+console.log(message); // ReferenceError: message is not defined
 ```
-
- __'this' binding (context):__ The ```this``` value references the context or scope that the code is considering. Named function declarations, dynamically adjust their this value based on where they are called. In contrast, arrow functions inherit the context from the scope in which they are defined. Let's examine these examples:
 
 ```javascript
-// 1 - Example with function declaration:
-
-function regularFunction() {
-  console.log("'this' in regularFunction refers to the global object");
+if (true) {
+  const blockScoped = "only inside the block";
+  var notBlockScoped = "leaks out of the block";
 }
 
-regularFunction();
-
-// Creating an object 'obj' with a method 'method' that points to regularFunction.
-const obj = {
-  method: regularFunction,
-};
-// Calling the method 'method' on 'obj'.
-obj.method(); // 'this' in regularFunction now refers to the object 'obj' in this context
-
-// 2 - Example with Arrow function call:
-
-const arrowFunction = () => {
-  console.log("'this' in arrowFunction still refers to the global object");
-};
-
-// Calling arrowFunction directly.
-arrowFunction();
-
-// Creating an object 'arrowObj' with a method 'method' that points to arrowFunction.
-const arrowObj = {
-  method: arrowFunction,
-};
-// Calling the method 'method' on 'arrowObj'.
-arrowObj.method(); 
-/* 'this' in arrowFunction still refers to the global object, not 'arrowObj'
- (lexical scoping doesn't create a new 'this' for arrow functions)*/
+console.log(notBlockScoped); // Output: leaks out of the block
+console.log(blockScoped);    // ReferenceError: blockScoped is not defined
 ```
 
-So we have:
+**Lexical scope and the scope chain:** a function can use variables from the scopes that surround it *where it is written* in the code (that's what "lexical" means). To find a variable, JavaScript checks the current scope first, then the one around it, and so on up to the global scope. Inner scopes can see outward, never the other way around.
 
-__Scope__: In arrow functions the value of ```this``` is determined by where it is defined, not where it is used. In function declarations using the ```function``` keyword, the value of ```this``` is dynamically determined at runtime, depending on how the function is invoked.
+```javascript
+const appName = "MyApp"; // global scope
 
-__Usage:__ Function declarations are suitable for methods in objects or functions that need their own ```this``` context. Arrow functions are often used for concise one-liner functions, callbacks, and in scenarios where you want to preserve the surrounding this context.
+function outer() {
+  const user = "Ana"; // outer's scope
 
-__The 'return' syntax__: Function declarations always have an explicit return statement. Arrow functions with a single expression can have an implicit return, meaning the expression's value is automatically returned without needing a return keyword.
+  function inner() {
+    const greeting = "Hi"; // inner's scope
+    // inner sees its own variables plus everything around it
+    console.log(`${greeting} ${user}, welcome to ${appName}`);
+  }
 
-Extra consideation: Function declarations(or regular functions) have access to the arguments object, which holds all arguments passed to the function. Arrow functions do not have their own arguments object. They inherit the arguments from the enclosing scope.
+  inner();
+  // console.log(greeting); // ReferenceError: outer can't see into inner
+}
+
+outer(); // Output: Hi Ana, welcome to MyApp
+```
+
+This rule is the foundation of closures (section 11).
+
+**Scope vs. context:** these two are easy to mix up. *Scope* is about **which variables** a function can see, and it's fixed by where the code is written. *Context* (the value of `this`) is about **which object** a function is working with, and for regular functions it's decided when the function is called. We'll look at `this` in section 6.
 
 ---
 
-### 4. Higher-Order Functions
+### 5. IIFE (Immediately Invoked Function Expression)
 
-Higher-order functions in JavaScript are functions that can either accept other functions as arguments or return functions as their results. Also, we can consider the passed function as a higher-order function, since it operates on another function. This unique feature empowers functions to be treated as dynamic entities within the language, granting greater flexibility in programming. An exemplary case of a higher-order function is the ```operateOnArray``` function:
+An IIFE is a function that is defined and executed right away. Its main use is creating a private scope, so its variables don't leak into (or clash with) the global scope.
+
+```javascript
+// The first pair of parentheses turns the function into an expression;
+// the final () calls it immediately
+(function () {
+  const privateVar = "This is private";
+  console.log(privateVar); // Output: This is private
+})();
+
+console.log(privateVar); // ReferenceError: privateVar is not defined
+```
+
+The arrow version looks like this: `(() => { /* ... */ })();`
+
+Before ES6, IIFEs were the standard way to avoid polluting the global scope. Today, block scope (`let`/`const`) and ES modules (where each file has its own scope) cover most of those cases. You'll still find IIFEs in older code, and sometimes they're used to run `async` code where top-level `await` isn't available:
+
+```javascript
+// fetchData is defined in section 20
+(async () => {
+  const data = await fetchData();
+  console.log(data);
+})();
+```
+
+---
+
+### 6. `this`: Regular vs. Arrow Functions
+
+`this` is a special keyword that points to the object a function is working with, its **context**. Regular functions and arrow functions get `this` in different ways:
+
+* **Regular functions** (declarations and `function` expressions) get `this` **when they are called**, based on *how* they are called. Call one as `obj.method()` and `this` is `obj`.
+* **Arrow functions** don't have their own `this`. They use the `this` of the place **where they were written**, and it never changes.
+
+```javascript
+const user = {
+  firstName: "Ada",
+
+  regular: function () {
+    return this.firstName;
+  },
+
+  arrow: () => {
+    // No own 'this': it uses the 'this' outside the object,
+    // which is not 'user'
+    return this.firstName;
+  },
+};
+
+console.log(user.regular()); // Output: Ada
+console.log(user.arrow());   // Output: undefined
+```
+
+So arrow functions are a poor choice for object methods. But the same behavior makes them the right choice for callbacks *inside* methods:
+
+```javascript
+const timer = {
+  seconds: 0,
+
+  // Method shorthand: same as 'startRegular: function () { ... }'
+  startRegular() {
+    setTimeout(function () {
+      // A regular callback gets its own 'this', which is not 'timer'
+      console.log(this.seconds); // Output: undefined
+    }, 100);
+  },
+
+  startArrow() {
+    setTimeout(() => {
+      // The arrow uses the 'this' of startArrow, which is 'timer'
+      console.log(this.seconds); // Output: 0
+    }, 100);
+  },
+};
+
+timer.startRegular();
+timer.startArrow();
+```
+
+**Losing `this`:** since a regular function's `this` depends on how it's called, taking a method away from its object breaks it:
+
+```javascript
+const counter = {
+  count: 5,
+  getCount() {
+    return this.count;
+  },
+};
+
+console.log(counter.getCount()); // Output: 5
+
+const getCount = counter.getCount; // just the function, without the object
+console.log(getCount()); // Output: undefined (a TypeError in strict mode)
+```
+
+The same thing happens when you pass a method as a callback, like `setTimeout(counter.getCount, 100)`. Section 7 shows how to fix it.
+
+**Regular vs. arrow functions at a glance:**
+
+| | Regular function | Arrow function |
+| --- | --- | --- |
+| `this` | Set by how it's called | Taken from where it's written |
+| As an object method | Yes | No |
+| As a callback inside a method | Loses `this` unless you use `bind` | Keeps the method's `this` |
+| Own `arguments` object | Yes | No (use rest parameters) |
+| Can be called with `new` | Yes | No |
+| Implicit return | No | Yes, with a concise body |
+| Hoisted | Yes, when written as a declaration | No |
+
+**Rule of thumb:** use regular functions (or method shorthand) for object methods and constructors. Use arrow functions for callbacks and short helpers, especially when you want to keep the surrounding `this`.
+
+---
+
+### 7. Controlling `this` with `call`, `apply`, and `bind`
+
+Every regular function has three methods that let you choose its `this` yourself:
+
+* **`.call(thisArg, arg1, arg2, ...)`** calls the function right away, with `this` set to `thisArg` and the arguments passed one by one.
+* **`.apply(thisArg, [arg1, arg2, ...])`** does the same, but takes the arguments as an array.
+* **`.bind(thisArg, ...args)`** doesn't call the function. It returns a **new function** with `this` (and optionally some arguments) locked in, to call later.
+
+```javascript
+const person = {
+  firstName: "John",
+  lastName: "Doe",
+};
+
+function greet(greeting, punctuation) {
+  const fullName = `${this.firstName} ${this.lastName}`;
+  console.log(`${greeting}, ${fullName}${punctuation}`);
+}
+
+greet.call(person, "Hello", "!"); // Output: Hello, John Doe!
+greet.apply(person, ["Hi", "."]); // Output: Hi, John Doe.
+
+const boundGreet = greet.bind(person);
+boundGreet("Hey", "?"); // Output: Hey, John Doe?
+```
+
+**Why they're useful:**
+
+**Fixing lost `this`:** `bind` solves the problem from section 6. A bound function keeps its `this` no matter how it's called later, which is exactly what callbacks and event handlers need.
+
+```javascript
+const counter = {
+  count: 5,
+  getCount() {
+    return this.count;
+  },
+};
+
+const getCount = counter.getCount.bind(counter);
+console.log(getCount()); // Output: 5
+
+// Typical use: button.addEventListener("click", obj.handle.bind(obj));
+```
+
+**Method borrowing:** run one object's method on another object.
+
+```javascript
+const john = {
+  name: "John",
+  introduce() {
+    return `I'm ${this.name}`;
+  },
+};
+
+const ana = { name: "Ana" }; // has no introduce method of its own
+
+console.log(john.introduce.call(ana)); // Output: I'm Ana
+```
+
+**Partial application:** extra arguments given to `bind` are locked in as the first arguments of the new function (more on this in section 13).
+
+```javascript
+function multiply(a, b) {
+  return a * b;
+}
+
+// 'this' isn't used here, so we pass null
+const double = multiply.bind(null, 2);
+console.log(double(5)); // Output: 10
+```
+
+Two notes:
+
+* Arrow functions ignore `call`, `apply`, and `bind` when it comes to `this`. Their `this` always stays the one from where they were written. Passing arguments still works.
+* `apply` used to be the way to pass an array as separate arguments (`Math.max.apply(null, numbers)`). Today, spread syntax does the same thing more readably: `Math.max(...numbers)`.
+
+---
+
+### 8. Constructor Functions and Prototypes
+
+Regular functions can act as **constructors**: blueprints for creating many objects with the same shape. When you call a function with `new`, JavaScript:
+
+1. creates a new, empty object,
+2. links that object to the function's `prototype` (where shared methods live),
+3. runs the function with `this` pointing to the new object,
+4. returns the new object automatically.
+
+```javascript
+// By convention, constructor names start with a capital letter
+function Person(name) {
+  // 'this' is the new object being created
+  this.name = name;
+}
+
+// Methods on the prototype are shared by all instances
+Person.prototype.greet = function () {
+  console.log(`Hello, my name is ${this.name}`);
+};
+
+const person1 = new Person("Alice");
+const person2 = new Person("Bob");
+
+person1.greet(); // Output: Hello, my name is Alice
+person2.greet(); // Output: Hello, my name is Bob
+
+// Both instances share the exact same greet function
+console.log(person1.greet === person2.greet); // Output: true
+```
+
+**Why put methods on the prototype?** If `greet` were created inside the constructor (`this.greet = function () { ... }`), every instance would get its own copy. On the prototype, a single copy is shared by all instances. When you call `person1.greet()`, JavaScript doesn't find `greet` on `person1` itself, so it looks in `Person.prototype` and finds it there. This lookup is called the **prototype chain**.
+
+Arrow functions can't be constructors (`new` throws a `TypeError`), and they shouldn't be used as prototype methods, because they wouldn't receive the instance as `this`.
+
+**Classes are built on this:** the ES6 `class` syntax is a cleaner way to write the same thing. Under the hood, it still creates a constructor function and puts the methods on its prototype.
+
+```javascript
+class Person {
+  constructor(name) {
+    this.name = name;
+  }
+
+  greet() {
+    console.log(`Hello, my name is ${this.name}`);
+  }
+}
+
+const person1 = new Person("Alice");
+person1.greet(); // Output: Hello, my name is Alice
+
+console.log(typeof Person); // Output: function
+```
+
+In new code, prefer `class`. Knowing the constructor-and-prototype version shows you what classes actually do, and helps you read older code.
+
+---
+
+## Part 3 - Functions as Values
+
+### 9. Functions as First-Class Citizens
+
+In JavaScript, functions are **first-class citizens**: they are values, just like numbers, strings, or objects. Anything you can do with a value, you can do with a function:
+
+```javascript
+// 1. Assign it to a variable
+const sayHi = () => "Hi!";
+
+// 2. Store it in objects and arrays
+const tools = { shout: (text) => text.toUpperCase() };
+const list = [sayHi, tools.shout];
+
+console.log(tools.shout("hey")); // Output: HEY
+console.log(list[0]());          // Output: Hi!
+
+// 3. Pass it as an argument to another function
+function run(fn) {
+  return fn();
+}
+console.log(run(sayHi)); // Output: Hi!
+
+// 4. Return it from another function
+function makeGreeter(greeting) {
+  return (name) => `${greeting}, ${name}!`;
+}
+const sayHello = makeGreeter("Hello");
+console.log(sayHello("Ana")); // Output: Hello, Ana!
+```
+
+Functions are actually a special kind of object (one you can call), so they even have properties: `sayHi.name` is `"sayHi"`.
+
+Points 3 and 4 have names of their own. A function that receives or returns another function is a **higher-order function** (section 10). A returned function that remembers variables from where it was created is a **closure** (section 11). Together, they make JavaScript a great fit for functional programming.
+
+**Passing vs. calling, again:** `run(sayHi)` passes the function itself. `run(sayHi())` would call `sayHi` first and pass its result, the string `"Hi!"`, and `run` would then fail with `TypeError: fn is not a function`.
+
+---
+
+### 10. Higher-Order Functions
+
+A **higher-order function** is a function that takes another function as an argument, returns a function, or both. A function passed in as an argument is usually called a **callback**.
 
 ```javascript
 function operateOnArray(arr, operation) {
-    const result = [];
-    for (const item of arr) {
-        result.push(operation(item));
-    }
-    return result;
+  const result = [];
+  for (const item of arr) {
+    result.push(operation(item));
+  }
+  return result;
 }
 
 const numbers = [1, 2, 3];
 const doubled = operateOnArray(numbers, (x) => x * 2);
+
+console.log(doubled); // Output: [2, 4, 6]
 ```
 
-Notably, the function ```(x) => x * 2```, passed as an argument to ```operateOnArray```, is itself a higher-order function as it operates on another function. This powerful concept of higher-order functions fundamentally contributes to the versatility and expressiveness of JavaScript programming.
+Here, `operateOnArray` is the higher-order function. The callback `(x) => x * 2` is an ordinary function: it takes a number and returns a number. The power comes from splitting the work: `operateOnArray` handles *how to loop*, and the callback decides *what to do with each item*. Swap the callback and you get new behavior without touching the loop:
+
+```javascript
+const squared = operateOnArray(numbers, (x) => x * x);
+console.log(squared); // Output: [1, 4, 9]
+```
+
+**Built-in higher-order functions:** arrays come with many of these, and you'll use them constantly. In fact, `operateOnArray` is a hand-made version of `map`:
+
+```javascript
+const prices = [10, 25, 40, 5];
+
+// map: transform each item -> new array of the same length
+const halved = prices.map((p) => p / 2);
+console.log(halved); // Output: [5, 12.5, 20, 2.5]
+
+// filter: keep only the items that pass a test
+const expensive = prices.filter((p) => p > 20);
+console.log(expensive); // Output: [25, 40]
+
+// reduce: combine all items into a single value
+const total = prices.reduce((sum, p) => sum + p, 0);
+console.log(total); // Output: 80
+
+// find: return the first item that passes a test
+const firstCheap = prices.find((p) => p < 15);
+console.log(firstCheap); // Output: 10
+```
+
+Because `map` and `filter` return new arrays, you can chain them:
+
+```javascript
+const totalOfExpensive = prices
+  .filter((p) => p > 20)
+  .reduce((sum, p) => sum + p, 0);
+
+console.log(totalOfExpensive); // Output: 65
+```
+
+Other common examples are `forEach`, `some`, `every`, and `sort`, plus browser functions like `setTimeout` and `addEventListener`, which also take callbacks.
 
 ---
 
-### 5. Closures
+### 11. Closures
 
-A closure in JavaScript occurs when an inner function retains access to variables from its outer (enclosing) function's scope, even after the outer function has completed its execution. This allows the inner function to "remember" and utilize those variables whenever it's called, creating a lasting connection between the inner and outer functions.
+A **closure** is a function that remembers the variables from the scope where it was created, even after that outer scope has finished running. It's the lexical scope rule from section 4, extended over time: the inner function keeps access to the outer variables for as long as the inner function exists.
 
 ```javascript
 function createMultiplier(factor) {
-  /* The inner function below retains the outer scope's factor value even after
-   createMultiplier has finished executing */
+  // The returned function keeps access to 'factor'
+  // even after createMultiplier has finished
   return function (value) {
     return value * factor;
   };
 }
-```
 
-Upon invoking createMultiplier, the ```factor``` value remains available for utilization by the inner function. Since the inner function is returned (and can be linked to a function expression), we obtain a function capable of receiving values for its internal operations while also accessing the value provided in the outer scope function (in this case, ```factor```).  With this in mind, we can use the closure above to do the following:
-
-```javascript
 const double = createMultiplier(2);
 const triple = createMultiplier(3);
 
-console.log(double(5)); // Outputs 10.
-console.log(triple(5)); // Outputs 15.
+console.log(double(5)); // Output: 10
+console.log(triple(5)); // Output: 15
 ```
 
-Closures are essential for various programming patterns, like creating private data, implementing data encapsulation, and enabling certain capabilities for both functional and asynchronous programming.
+Each call to `createMultiplier` creates a new scope with its own `factor`. `double` remembers `factor = 2`, and `triple` remembers `factor = 3`.
 
----
+Closures power many everyday patterns. Here are the most common ones.
 
-### 6. Callbacks and Asynchronous JavaScript
+#### Function factories
 
-Functions can be used as callbacks in asynchronous operations to handle actions that might take some time to complete, like fetching data or handling events.
-
-```javascript
-function fetchData(callback) {
-    // Simulate fetching data from a server
-    setTimeout(() => {
-        const data = { name: "John", age: 30 };
-        callback(data);
-    }, 1000);
-}
-
-function displayData(data) {
-    console.log(data);
-}
-
-fetchData(displayData);
-```
-
-Note: The problem with depending on callbacks for asynchronous operations is that we might encounter a situation where we need to chain multiple callbacks one after the other, making the code difficult to read and potentially prone to bugs. To tackle this issue, JavaScript introduces the concept of promises, which will be covered later in this tutorial.
-
----
-
-### 7. Default Parameters and Rest Parameters (ES6 Features)
-
-In ES6, default parameters and rest parameters were introduced to make functions more flexible.
-
-__Default Parameters:__
-
-You can set default values for function parameters. If a value is not provided when the function is called, the default value is used instead. For example:
-
-```javascript
-function greet(name = "User") {
-    return `Hello, ${name}!`;
-}
-```
-
-In this case, if you call ```greet``` without providing a name, it will default to "User". If you call greet("John"), it will use the provided name.
-
-__Rest Parameters:__
-
- The rest parameter (```...numbers``` in this case) allows a function to accept an indefinite number of arguments as an array. You can then perform operations on this array within the function. For example:
-
-```javascript
-function sum(...numbers) {
-    // 'numbers' is an array containing all the provided arguments
-    return numbers.reduce((acc, val) => acc + val, 0);
-}
-```
-
-Here, the sum function can take any number of arguments, and it will calculate their sum using the ```reduce``` method. For instance, ```sum(1, 2, 3)``` will return ```6```. In summary, default parameters provide a fallback value if an argument is not provided, and rest parameters allow a function to handle an arbitrary number of arguments as an array, enabling flexible and dynamic behavior.
-
----
-
-### 8. IIFE (Immediately Invoked Function Expression)
-
-An IIFE is a function that is defined and executed immediately after its creation. It's often used to create a private scope and prevent variable name clashes.
-
-```javascript
-// Define and immediately invoke an IIFE (Immediately Invoked Function Expression)
-(function() {
-    const privateVar = "This is private";
-})();
-
-// Attempting to access privateVar outside the IIFE will result in an error
-console.log(privateVar); // Error: privateVar is not defined
-```
-
----
-
-### 9. Recursion
-
-Recursion is a programming technique where a function calls itself in order to solve a problem. It's particularly useful for solving problems that can be broken down into smaller instances of the same problem. Recursive solutions typically involve two main components:
-
-__Base case(s):__ These are specific conditions where the function does not make a recursive call and instead returns a known and straightforward result. Base cases prevent the recursion from continuing indefinitely and provide a stopping condition.
-
-__Recursive case(s):__ In this part of the function, the problem is broken down into smaller instances of the same problem. The function calls itself with a modified input, and the results are combined to solve the original problem.
-
-Here's a simple example in JavaScript that demonstrates recursion by calculating the factorial of a number:
-
-```javascript
-function factorial(n) {
-    // Base case
-    if (n <= 1) {
-        return 1;
-    }
-    
-    // Recursive case
-    return n * factorial(n - 1);
-}
-
-// Example usage
-console.log(factorial(5)); // Outputs 120
-```
-
-In this example:
-
-Base case: If n is less than or equal to 1, the function returns 1. This is the stopping condition, preventing the recursion from going on forever.
-
-Recursive case: If n is greater than 1, the function returns n multiplied by the result of calling itself with the argument n - 1. This is the recursive step, where the problem is broken down into a smaller instance.
-
----
-
-### 10. Scope II - The Methods .call(), .apply(), and .bind()
-
-In JavaScript, the methods ```.call()```, ```.apply()```, and ```.bind()``` are used to manipulate how a function is executed and what object it should reference. They provide a way to control the context (the value of ```this```) and pass arguments to a function.
-
-- __.call()__: Calls a function with a specified this value and individual arguments.
-- __.apply()__: Calls a function with a specified this value and an array of arguments.
-- __.bind()__: Returns a new function with a specified this value, which can be called later.
-
-```javascript
-const person = {
-    firstName: "John",
-    lastName: "Doe",
-};
-
-function greet(greeting) {
-    console.log(`${greeting}, ${this.firstName} ${this.lastName}`);
-}
-
-greet.call(person, "Hello"); // Outputs "Hello, John Doe"
-greet.apply(person, ["Hi"]); // Outputs "Hi, John Doe"
-const boundGreet = greet.bind(person);
-boundGreet("Hey"); // Outputs "Hey, John Doe"
-```
-
-Why They Can Be Useful:
-
-__Dynamic Context:__ ```.call()``` and ```.apply()``` allow you to set the this value dynamically, enabling you to execute a function within the context of a specific object.
-
-__Partial Function Application:__ ```.bind()``` is often used for partial function application, where you create a new function with certain arguments fixed. This is useful when you want to create a function with some arguments preset for future use.
-
-__Code Reusability:__ These methods contribute to code reusability by allowing you to reuse functions in different contexts without modifying their core logic.
-
-__Method Borrowing:__ With ```.call()``` and ```.apply()```, you can borrow methods from one object and apply them to another object.
-
----
-
-### 11. Generator Functions
-
-Generator functions allow you to pause and resume their execution, yielding values one at a time. They are useful for dealing with asynchronous operations and lazy evaluation.
-
-```javascript
-function* countToFive() {
-    for (let i = 1; i <= 5; i++) {
-        yield i;
-    }
-}
-
-const counter = countToFive();
-console.log(counter.next().value); // Outputs 1
-console.log(counter.next().value); // Outputs 2
-// And so on...
-```
-
-When to consider using Generator Functions:
-
-__Lazy Evaluation:__ Generator functions enable lazy evaluation, meaning values are generated on-demand rather than all at once. This can be advantageous when dealing with large datasets or expensive computations, as you can generate values only when needed.
-
-__Asynchronous Operations:__ While ```async-await``` is commonly used for managing asynchronous operations, generator functions offer an alternative approach. Generators can be used with the yield keyword to pause execution and handle asynchronous tasks in a more sequential manner.
-
-__Infinite Sequences:__ Generator functions can represent infinite sequences of values. Traditional loops would require special handling to achieve this, but generators can keep producing values indefinitely using the ```yield``` statement.
-
-__Memory Efficiency:__ For scenarios where you need to process a large dataset, generators allow you to handle one item at a time, reducing memory consumption compared to loading the entire dataset into memory at once.
-
-__Stateful Iteration:__ Generator functions maintain their state between calls, making them suitable for scenarios where the iteration process needs to remember its position.
-
----
-
-### 12. Promises, async-await and how they relate to functions
-
-Promises and ```async-await``` are mechanisms for dealing with asynchronous code in a more organized and readable manner. 
-
-__Promisse:__ Promises provide a cleaner way to manage asynchronous operations. The example below demonstrates a function, ```fetchData()```, that returns a Promise. The Promise is used to handle the asynchronous process of fetching data, simulating a server request with a delay. The ```.then()``` method is then used to handle the resolved value (successful result), and ```.catch()``` is used for error handling. A common way to create promisses is to attach a new Promise to the return of a function. In technical terms, we are using the ```new``` keyword to instantiate a new promisse in the shape of the ```Promise``` constructor (that is a built-in Javascript feature).
-
-```javascript
-function fetchData() {
-    return new Promise((resolve, reject) => {
-        // Simulating an asynchronous operation with a random success/failure outcome
-        setTimeout(() => {
-            const operationResult = Math.random() > 0.5;
-
-            if (operationResult) {
-                const data = { name: "Alice", age: 25 };
-                resolve(data); // Resolve with data
-            } else {
-                reject("Operation failed!"); // Reject with an error message
-            }
-        }, 1000);
-    });
-}
-
-/* Calling 'fetchData', which returns a Promise with asynchronous operation capabilities.
- Be aware that 'fetchData' is no longer a regular function; it is now a Promise that 
- may resolve with data or reject with an error.*/
-fetchData()
-    .then(data => console.log(data))
-    .catch(error => console.error(error));
-```
-
-__async-await__: The ```async-await``` syntax provides a more synchronous-looking way to work with asynchronous code. In the example, the function ```fetchDataAsync()``` is declared as ```async```, and within it, ```await``` is used to pause the execution until the ```fetchData()``` resolves or rejects. This enhances readability by making the asynchronous code appear similar to synchronous code.
-
-```javascript
-async function fetchDataAsync() { // 'async' keyword is necessary if we plan to use 'wait'
-    try {
-        /* 'fetchData' is is a promise that is temporarily paused until it either 
-        resolves with a result or rejects with an error. */
-        const data = await fetchData(); 
-        console.log(data);
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-fetchDataAsync();
-```
-
----
-
-### 13. Function Currying
-
-Currying is the process of converting a function that takes multiple arguments into a series of functions that take one argument each.
-
-```javascript
-function add(x) {
-    return function(y) {
-        return x + y;
-    };
-}
-
-const add5 = add(5);
-console.log(add5(3)); // Outputs 8
-```
-
-Note that this technique is entirely based on the concept of closures.
-
----
-
-### 14. Memoization
-
-Memoization is a technique used to optimize the performance of functions by caching, or storing, their computed results for specific inputs. This helps avoid redundant computations and speeds up the execution of the function. In the context of the Fibonacci sequence, which is a series of numbers where each number is the sum of the two preceding ones (e.g., 0, 1, 1, 2, 3, 5, 8, ...), memoization helps avoid recalculating the same Fibonacci numbers multiple times. The example provided demonstrates how memoization can be applied:
-
-```javascript
-// Function to calculate Fibonacci numbers with memoization
-function fibonacci(n, memo = {}) {
-    // Check if the result for index 'n' is already memoized
-    if (n in memo) {
-        return memo[n]; // Return the cached result
-    }
-
-    // Base case: if 'n' is 0 or 1, return 'n' itself
-    if (n <= 1) {
-        return n;
-    }
-
-    // Recursive calculation with memoization
-    memo[n] = fibonacci(n - 1, memo) + fibonacci(n - 2, memo);
-    
-    // Return the calculated result for index 'n'
-    return memo[n];
-}
-
-// Example usage: calculate and output Fibonacci number at index 10
-console.log(fibonacci(10)); // Outputs 55
-```
-
-To make it clear:
-
-* The memo object stores previously calculated Fibonacci numbers to avoid recomputation.
-* If the result for the input n is in memo, it is returned.
-* Base cases handle indices 0 and 1, returning n.
-* For other indices, the function recursively calculates Fibonacci numbers.
-* Calculated results are stored in memo.
-* The function returns the Fibonacci number for the input index.
-
----
-
-### 15. Prototype and functions as object constructors
-
-In JavaScript, functions can serve as constructors, allowing the creation of objects with specific characteristics. Objects generated from a constructor inherit properties and methods from the constructor's prototype, providing a blueprint for object creation.
-
-```javascript
-// Define a constructor function 'Person' that takes a 'name' parameter
-function Person(name) {
-    // Assign the 'name' parameter to the 'name' property of the object being created
-    this.name = name;
-}
-
-// Add a 'greet' method to the prototype of the 'Person' constructor
-Person.prototype.greet = function() {
-    console.log(`Hello, my name is ${this.name}`);
-};
-
-// Create instances of 'Person' using the 'new' keyword
-const person1 = new Person("Alice");
-const person2 = new Person("Bob");
-
-// Call the 'greet' method on the created instances
-person1.greet(); // Outputs "Hello, my name is Alice"
-person2.greet(); // Outputs "Hello, my name is Bob"
-```
-
-To further enhance clarity, we can consider:
-
-* The Person function acts as a blueprint for creating objects with a name property.
-* The ```greet``` method is added to the prototype of the Person function, making it accessible to all instances.
-* Using the ```new``` keyword creates instances of Person, initializing the ```name``` property for each.
-* The ```greet``` method can be called on each instance, displaying a personalized greeting based on the assigned name.
-
----
-
-### 16. Closures and Data Privacy
-
-Closures are often used to create private variables and encapsulate data within a function, preventing direct access from the outside world.
-
-```javascript
-function createCounter() {
-    let count = 0;
-
-    return function() {
-        return ++count;
-    };
-}
-
-const counter = createCounter();
-console.log(counter()); // Outputs 1
-console.log(counter()); // Outputs 2
-```
-
----
-
-### 17. Closures and Functional Programming:
-
-Functional programming is a programming paradigm that emphasizes the use of functions as __first-class citizens__ (further explained later on). In this paradigm, closures and higher-order functions play a crucial role. In the example provided, ```temperatureConverter``` is a higher-order function that takes ```baseUnit``` as an argument and returns another function. This returned function, when invoked with a value, performs temperature conversions based on the specified base unit.
+A function that builds and returns specialized functions is called a **function factory**. You configure it once, then reuse the small, focused function it gives back, a core idea in functional programming.
 
 ```javascript
 function temperatureConverter(baseUnit) {
-    return function(value) {
-        if (baseUnit === 'Celsius') {
-            return value * 9/5 + 32;
-        } else if (baseUnit === 'Fahrenheit') {
-            return (value - 32) * 5/9;
-        }
-    };
+  return function (value) {
+    if (baseUnit === "Celsius") {
+      return value * 9/5 + 32;
+    }
+    if (baseUnit === "Fahrenheit") {
+      return (value - 32) * 5/9;
+    }
+  };
 }
 
-const celsiusToFar = temperatureConverter('Celsius');
-console.log(celsiusToFar(25)); // Output: 77
+const celsiusToFahrenheit = temperatureConverter("Celsius");
+console.log(celsiusToFahrenheit(25)); // Output: 77
 
-const farToCelsius = temperatureConverter('Fahrenheit');
-console.log(farToCelsius(98.6)); // Output: 37
+const fahrenheitToCelsius = temperatureConverter("Fahrenheit");
+console.log(fahrenheitToCelsius(98.6)); // Output: 37
 ```
 
-Here's a breakdown:
+`temperatureConverter` is a higher-order function (it returns a function), and each function it returns is a closure that remembers its own `baseUnit`.
 
-* ```temperatureConverter``` is a higher-order function as it returns a function.
-* The returned function retains access to the ```baseUnit``` parameter from the outer function, creating a closure.
-* ```celsiusToFar``` and ```farToCelsius``` are instances of the returned function, each specialized for a specific temperature unit.
-* When these instances are invoked with a value, they perform the temperature conversion as per their base unit.
+#### Data privacy
 
-This example showcases how closures enable the creation of reusable and specialized functions, aligning with the principles of functional programming, allowing for flexibility and composability.
+Variables inside a closure can't be reached from outside. The only way to read or change them is through the functions you choose to expose.
 
----
+```javascript
+function createCounter() {
+  let count = 0; // private: not reachable from outside
 
-### 18. Closures and Event Handling:
+  return {
+    increment: () => ++count,
+    decrement: () => --count,
+    getValue: () => count,
+  };
+}
 
-Closures are a powerful concept often employed in event handling to capture and retain the specific state of variables at the moment when an event listener is attached. This ensures that the listener correctly accesses the data it needs even when the event occurs later, potentially when the surrounding function has finished executing.
+const counter = createCounter();
+counter.increment();
+counter.increment();
+counter.decrement();
 
-In the provided code example:
+console.log(counter.getValue()); // Output: 1
+console.log(counter.count);      // Output: undefined
+```
+
+#### Event handlers
+
+This example needs a web page with a button whose id is `my-button`.
 
 ```javascript
 function attachHandler(element, eventName) {
-    element.addEventListener(eventName, function() {
-        console.log(`Event ${eventName} on ${element.id}`);
-    });
+  element.addEventListener(eventName, function () {
+    console.log(`Event ${eventName} on ${element.id}`);
+  });
 }
 
 const button = document.getElementById("my-button");
 attachHandler(button, "click");
+// On each click: Event click on my-button
 ```
 
-The ```attachHandler``` function takes an HTML element (```element```) and an event name (```eventName```) as parameters. Inside the function, a closure is created when the anonymous function (event listener) is defined within the ```addEventListener``` call. This closure captures the values of both element and eventName at the time of the function call. When the event (in this case, a "click" event) occurs on the specified element (in this case, a button with the id ```my-button```), the attached event listener is executed. Since the closure captured the values of ```element``` and ```eventName``` when ```attachHandler``` was called, the listener correctly logs the event details, including the event name and the id of the element. This mechanism ensures that even if the ```attachHandler``` function completes its execution and the surrounding context changes, the event listener still has access to the variables it needs due to the closure's encapsulation of those values.
+The listener runs later, when the user clicks, long after `attachHandler` has returned. It can still use `element` and `eventName` because it's a closure over `attachHandler`'s scope. This is why event handlers, timers, and other callbacks can use variables from the code that set them up.
+
+#### Closures capture variables, not values
+
+A closure keeps a live link to the variable itself, not a snapshot of its value. If the variable changes, the closure sees the new value:
+
+```javascript
+let greeting = "Hello";
+const greet = () => console.log(greeting);
+
+greeting = "Hi";
+greet(); // Output: Hi
+```
+
+This explains a classic bug with `var` in loops:
+
+```javascript
+for (var i = 1; i <= 3; i++) {
+  setTimeout(() => console.log(i), 100);
+}
+// Output: 4, 4, 4
+```
+
+`var` creates a single `i` for the whole loop, and all three callbacks close over that same variable. By the time they run, the loop has finished and `i` is `4`. With `let`, each iteration gets its own `i`, so each callback remembers a different one:
+
+```javascript
+for (let i = 1; i <= 3; i++) {
+  setTimeout(() => console.log(i), 100);
+}
+// Output: 1, 2, 3
+```
+
+Closures also make the next techniques possible, such as currying (section 13) and memoization (section 15).
 
 ---
 
-### 19. The 'Event loop' and how it relates to function calls
+## Part 4 - Function Techniques
 
-JavaScript is a single-threaded language, meaning it has only one execution thread. This thread executes code line by line. If a piece of code takes a long time to run, it can block the entire thread, making the application unresponsive. JavaScript is designed to be __non-blocking__ and uses an __event-driven__ model to handle asynchronous code. This can lead to some behaviors that may seem counterintuitive at first, but I hope it will make sense once we delve into the following concepts:
+### 12. Pure Functions and Side Effects
 
-__Call Stack:__ The call stack is a mechanism that keeps track of the functions being executed. When a function is called, it is added to the top of the stack, and when the function completes, it is removed from the stack. The call stack follows a last-in, first-out (LIFO) order, meaning the last function added is the first one to be executed.
+A **pure function** follows two rules:
 
-__Callback Queue:__ The callback queue (also known as the task queue or message queue) is where asynchronous callbacks are placed after their associated operations complete. Asynchronous operations, such as those initiated by timers (setTimeout), AJAX/HTTP requests, or event handlers, involve callbacks that are not executed immediately. Instead of blocking the main thread, these callbacks are scheduled to run after the current execution context is finished. When the callback is ready to be executed, it is placed in the callback queue.
-
-__Event Loop:__ The event loop is a continuous process that runs in the background, constantly monitoring the call stack and the callback queue. If the call stack is empty, the event loop takes the first task (callback) from the callback queue and pushes it onto the call stack for execution. This process ensures that asynchronous tasks are executed in a non-blocking manner.
-
-Now we are able to analyse the following situation:
+1. Given the same inputs, it always returns the same output.
+2. It has no **side effects**: it doesn't change anything outside itself. That means no modifying outside variables or its own arguments, no logging, no network requests, no DOM updates.
 
 ```javascript
-console.log("Start"); 
+// Pure: depends only on its inputs, changes nothing outside
+const addTax = (price, rate) => price + price * rate;
+
+// Impure: reads and modifies a variable outside itself
+let total = 0;
+const addToTotal = (amount) => {
+  total += amount; // side effect
+  return total;
+};
+
+console.log(addToTotal(10)); // Output: 10
+console.log(addToTotal(10)); // Output: 20 (same input, different output)
+```
+
+A common, sneaky side effect is changing an argument that was passed in:
+
+```javascript
+// Impure: modifies the caller's array
+function addItemImpure(cart, item) {
+  cart.push(item);
+  return cart;
+}
+
+// Pure: returns a new array and leaves the original alone
+function addItem(cart, item) {
+  return [...cart, item];
+}
+
+const cart = ["apple"];
+const newCart = addItem(cart, "pear");
+
+console.log(cart);    // Output: ['apple']
+console.log(newCart); // Output: ['apple', 'pear']
+```
+
+**Why it matters:** pure functions are predictable, easy to test (just inputs and outputs, no setup), safe to reuse, and safe to cache (section 15). Real programs still need side effects, like saving data or updating the screen. The goal isn't to remove them, but to keep most of your logic pure and limit side effects to a few clear places.
+
+---
+
+### 13. Currying and Partial Application
+
+**Currying** turns a function that takes several arguments into a chain of functions that each take one argument.
+
+```javascript
+// Regular version
+function add(x, y) {
+  return x + y;
+}
+
+// Curried version
+function curriedAdd(x) {
+  return function (y) {
+    return x + y;
+  };
+}
+
+console.log(add(5, 3));        // Output: 8
+console.log(curriedAdd(5)(3)); // Output: 8
+
+const add5 = curriedAdd(5); // 'x' is remembered by a closure
+console.log(add5(3));  // Output: 8
+console.log(add5(10)); // Output: 15
+```
+
+With arrow functions, the same curried function fits on one line:
+
+```javascript
+const curriedAdd = (x) => (y) => x + y;
+```
+
+**Why curry?** It lets you create specialized functions by fixing arguments one at a time, then reuse them, often as callbacks:
+
+```javascript
+const multiplyBy = (factor) => (value) => value * factor;
+
+console.log([1, 2, 3].map(multiplyBy(2)));  // Output: [2, 4, 6]
+console.log([1, 2, 3].map(multiplyBy(10))); // Output: [10, 20, 30]
+```
+
+**Partial application** is a close relative: fixing *some* of a function's arguments to get a new function that takes the rest. Currying is one way to do it; `bind` (section 7) is another. The two terms are often used interchangeably, but currying specifically means one argument at a time.
+
+Both techniques rely entirely on closures.
+
+---
+
+### 14. Function Composition
+
+**Composition** means building a bigger function out of small ones, where the output of each function becomes the input of the next. This is where first-class functions really pay off.
+
+```javascript
+const trim = (text) => text.trim();
+const toLowerCase = (text) => text.toLowerCase();
+const replaceSpaces = (text) => text.replace(/\s+/g, "-");
+
+// Nested calls work, but they read inside-out
+const slug = replaceSpaces(toLowerCase(trim("  Hello World  ")));
+console.log(slug); // Output: hello-world
+```
+
+A small helper, usually called `pipe`, lets you list the steps in reading order:
+
+```javascript
+// pipe receives functions and returns a new function that
+// passes a value through each of them, from left to right
+const pipe = (...fns) => (input) =>
+  fns.reduce((value, fn) => fn(value), input);
+
+const toSlug = pipe(trim, toLowerCase, replaceSpaces);
+
+console.log(toSlug("  Hello World  "));      // Output: hello-world
+console.log(toSlug("JavaScript Functions")); // Output: javascript-functions
+```
+
+`pipe` uses almost everything covered so far: rest parameters, a higher-order function that returns a function, a closure over `fns`, and `reduce`.
+
+**Why compose?**
+
+* **Modularity:** each function does one small job, so it's easy to understand and maintain.
+* **Reusability:** small, independent functions can be reused across a project, or even across projects.
+* **Readability:** a pipeline like `pipe(trim, toLowerCase, replaceSpaces)` describes *what* happens, step by step.
+* **Scalability:** new behavior means adding or swapping a step, not rewriting a large function.
+* **Testability:** each small (ideally pure) function can be tested on its own.
+
+---
+
+### 15. Memoization
+
+**Memoization** speeds up a function by caching its results. The first time the function runs with a given input, it computes the result and stores it. The next time it gets the same input, it returns the stored result instantly.
+
+The Fibonacci sequence (0, 1, 1, 2, 3, 5, 8, ..., where each number is the sum of the two before it) is the classic example. A plain recursive version recalculates the same values over and over:
+
+```javascript
+// slowFib(5) calls slowFib(3) twice, slowFib(2) three times, and so on
+function slowFib(n) {
+  if (n <= 1) return n;
+  return slowFib(n - 1) + slowFib(n - 2);
+}
+```
+
+`slowFib(40)` makes over 300 million calls. With a cache, each number is computed only once:
+
+```javascript
+function fibonacci(n, memo = {}) {
+  // Already computed? Return the cached result
+  if (n in memo) {
+    return memo[n];
+  }
+
+  // Base cases: fibonacci(0) is 0, fibonacci(1) is 1
+  if (n <= 1) {
+    return n;
+  }
+
+  // Compute once, store the result, then return it
+  memo[n] = fibonacci(n - 1, memo) + fibonacci(n - 2, memo);
+  return memo[n];
+}
+
+console.log(fibonacci(10)); // Output: 55
+console.log(fibonacci(40)); // Output: 102334155 (instantly)
+```
+
+The `memo` object is created on the first call and passed down, so every recursive call shares the same cache.
+
+**A reusable `memoize` helper:** by combining a higher-order function with a closure, you can add caching to any single-argument function:
+
+```javascript
+function memoize(fn) {
+  const cache = new Map(); // kept private by the closure
+
+  return function (arg) {
+    if (cache.has(arg)) {
+      return cache.get(arg);
+    }
+    const result = fn(arg);
+    cache.set(arg, result);
+    return result;
+  };
+}
+
+const slowSquare = (n) => {
+  console.log(`Computing ${n}...`);
+  return n * n;
+};
+
+const fastSquare = memoize(slowSquare);
+
+console.log(fastSquare(9)); // Logs "Computing 9...", then 81
+console.log(fastSquare(9)); // Logs only 81 (from the cache)
+```
+
+**Only memoize pure functions.** Caching assumes the same input always produces the same output (section 12). Memoizing a function that depends on the current time or on outside state would return stale results. Also keep in mind that memoization trades memory for speed: the cache grows with every new input.
+
+---
+
+### 16. Recursion
+
+Recursion is when a function calls itself to solve a problem. It fits problems that can be broken into smaller versions of the same problem. Every recursive function needs two parts:
+
+**Base case:** a condition where the function returns a result directly, without calling itself. This is what stops the recursion.
+
+**Recursive case:** the function calls itself with a smaller or simpler input, moving closer to the base case each time.
+
+```javascript
+function factorial(n) {
+  // Base case
+  if (n <= 1) {
+    return 1;
+  }
+
+  // Recursive case
+  return n * factorial(n - 1);
+}
+
+console.log(factorial(5)); // Output: 120
+```
+
+How `factorial(5)` unfolds:
+
+```text
+factorial(5) = 5 * factorial(4)
+             = 5 * 4 * factorial(3)
+             = 5 * 4 * 3 * factorial(2)
+             = 5 * 4 * 3 * 2 * factorial(1)
+             = 5 * 4 * 3 * 2 * 1          <- base case reached
+             = 120
+```
+
+Each call waits on the **call stack** until the call it made returns (more on the call stack in section 19). Without a base case, or if the input never reaches it, calls keep piling up until JavaScript throws `RangeError: Maximum call stack size exceeded`.
+
+**Where recursion shines:** nested structures whose depth you don't know in advance, such as folders, comment threads, or nested arrays:
+
+```javascript
+function sumNested(items) {
+  let total = 0;
+  for (const item of items) {
+    // An array? Recurse into it. A number? Add it.
+    total += Array.isArray(item) ? sumNested(item) : item;
+  }
+  return total;
+}
+
+console.log(sumNested([1, [2, 3], [4, [5, [6]]]])); // Output: 21
+```
+
+For simple tasks like factorial, a loop works just as well and avoids deep call stacks. Reach for recursion when it makes the code clearer.
+
+---
+
+### 17. Generator Functions
+
+A generator function (declared with `function*`) can **pause** in the middle of running and **resume** later, producing values one at a time with `yield`.
+
+```javascript
+function* countToThree() {
+  yield 1;
+  yield 2;
+  yield 3;
+}
+
+const counter = countToThree(); // nothing runs yet
+
+console.log(counter.next()); // Output: { value: 1, done: false }
+console.log(counter.next()); // Output: { value: 2, done: false }
+console.log(counter.next()); // Output: { value: 3, done: false }
+console.log(counter.next()); // Output: { value: undefined, done: true }
+```
+
+Calling a generator doesn't run its body. Instead, it returns an **iterator** object. Each call to `.next()` runs the code up to the next `yield`, pauses there, and returns `{ value, done }`. Local variables keep their values between calls.
+
+Generators are iterable, so they also work with `for...of` and spread syntax:
+
+```javascript
+function* countTo(limit) {
+  for (let i = 1; i <= limit; i++) {
+    yield i;
+  }
+}
+
+for (const n of countTo(3)) {
+  console.log(n); // Output: 1, then 2, then 3
+}
+
+console.log([...countTo(5)]); // Output: [1, 2, 3, 4, 5]
+```
+
+**When to consider generators:**
+
+**Lazy evaluation:** values are produced only when requested, which helps with expensive computations or large datasets.
+
+**Infinite sequences:** a generator can contain an endless loop, because it only runs when you ask for the next value:
+
+```javascript
+function* createIdGenerator() {
+  let id = 1;
+  while (true) {
+    yield id++;
+  }
+}
+
+const ids = createIdGenerator();
+console.log(ids.next().value); // Output: 1
+console.log(ids.next().value); // Output: 2
+console.log(ids.next().value); // Output: 3
+```
+
+**Memory efficiency:** you can process a large dataset one item at a time instead of loading all of it into memory.
+
+**Stateful iteration:** the generator remembers where it stopped, so you don't need to manage that state yourself.
+
+**A bit of history:** before `async`/`await` existed, libraries used generators to write asynchronous code in a sequential style. Today, `async`/`await` (section 20) handles that natively, using the same pause-and-resume idea.
+
+---
+
+## Part 5 - Asynchronous Functions
+
+### 18. Callbacks
+
+Some operations take time: fetching data, reading a file, waiting for a timer or a click. JavaScript doesn't stop and wait for them. Instead, you hand over a function, a **callback**, to be called when the operation finishes.
+
+```javascript
+function fetchData(callback) {
+  // Simulate fetching data from a server
+  setTimeout(() => {
+    const data = { name: "John", age: 30 };
+    callback(data);
+  }, 1000);
+}
+
+function displayData(data) {
+  console.log(data);
+}
+
+fetchData(displayData); // pass the function, don't call it
+console.log("Fetching...");
+
+// Output:
+// Fetching...
+// { name: 'John', age: 30 }   <- one second later
+```
+
+Notice that `"Fetching..."` prints first: the rest of the code keeps running while the data is on its way.
+
+**Callback hell:** when each step depends on the previous one, callbacks end up nested inside callbacks, and the code drifts to the right. (`getUser`, `getOrders`, and `getOrderDetails` are placeholders here.)
+
+```javascript
+getUser(userId, (user) => {
+  getOrders(user.id, (orders) => {
+    getOrderDetails(orders[0].id, (details) => {
+      console.log(details);
+      // ...and handling errors at every level makes it even worse
+    });
+  });
+});
+```
+
+This "pyramid of doom" is hard to read, and handling errors at each level is easy to get wrong. Promises (section 20) were created to solve it. But first, it helps to understand *how* JavaScript runs a callback later.
+
+---
+
+### 19. The Event Loop
+
+JavaScript runs your code on a **single thread**: it can only do one thing at a time. If one piece of code takes a long time, everything else waits, and the page freezes. To avoid this, slow operations (timers, network requests, user events) are handled by the environment (the browser or Node.js) outside of your code, and their callbacks are scheduled to run later. Three pieces make this work:
+
+**Call stack:** keeps track of the functions currently running. Calling a function pushes it onto the top of the stack; when it returns, it's popped off. The order is last-in, first-out (LIFO): the most recently called function is the first one to finish.
+
+**Task queue** (also called the callback queue): when an async operation completes (a timer fires, a click happens), its callback waits in this queue.
+
+**Event loop:** a process that keeps asking one question: *is the call stack empty?* If it is, the event loop takes the next callback from the queue and pushes it onto the stack to run.
+
+```javascript
+console.log("Start");
 
 setTimeout(() => {
   console.log("Inside setTimeout callback");
@@ -692,44 +1236,177 @@ console.log("End");
 // Inside setTimeout callback
 ```
 
-So we will have:
+Step by step:
 
-* The ```console.log("Start")``` and ```console.log("End")``` statements are synchronous function calls, and they will be executed immediately in the order they appear.
+1. `console.log("Start")` runs immediately.
+2. `setTimeout` hands the callback to the browser's (or Node's) timer and returns right away. Even with a `0` delay, the callback goes to the task queue; it never runs on the spot.
+3. `console.log("End")` runs immediately.
+4. The script finishes, so the call stack is empty. The event loop moves the callback onto the stack, and it runs.
 
-* The ```setTimeout``` initiates an asynchronous operation by scheduling its callback function to be executed after a minimal delay (even though it's specified as 0).
-
-* The ```console.log("Inside setTimeout callback")``` statement is part of the callback function passed to setTimeout, and its execution is delayed.
-
-While the example uses ```console.log()```, the behavior is similar for other functions. The key point is to demonstrate how asynchronous operations impact the flow of the program and introduce a delay in execution order.
-
----
-
-### 20. Functions as first-class citizens:
-
-The concept of "first-class citizens" is a fundamental principle in programming languages, including JavaScript. It refers to the idea that entities such as functions and variables are treated as equal citizens within the language, meaning they can be used, manipulated, and passed around just like any other data type. In simpler terms, in a programming language that treats entities as first-class citizens, you can do the following with functions and variables:
-
-__Assign to Variables:__ You can assign functions to variables just like you would with numbers, strings, or other data types. This is often called "function assignment" or using functions as "first-class values."
-
-__Pass as Arguments:__ You can pass functions as arguments to other functions. This is particularly useful when you want to create more dynamic and flexible code. Functions that accept other functions as arguments are often referred to as "higher-order functions."
-
-__Return as Values:__ Functions can be returned as values from other functions. This enables you to create functions that generate and customize other functions on the fly.
-
-__Store in Data Structures:__ Functions can be stored in data structures like arrays or objects, allowing you to organize and manage functions in a structured manner.
-
-__Composability:__ With these mentioned behaviors, JavaScript accommodates the functional programming paradigm extremely well. The language provides a modern and highly recommended approach to code reuse, commonly known as __composability__. Composability, within the context of functional programming, involves combining smaller, independent functions to generate more advanced functionality. This approach is valued for various reasons:
-
-* Modularity: Composable functions are modular, meaning they are designed to perform a specific task or solve a specific problem. This modular approach makes code easier to understand and maintain. 
-
-* Reusability: Composable functions are reusable components that can be employed in various parts of a program or even in different projects. When functions are designed with a specific purpose and are independent of the larger context, they become versatile tools that can be reused wherever needed.
-
-* Readability: Composing functions allows developers to express complex operations in a more readable and concise manner. By breaking down a problem into smaller, focused functions, the overall logic becomes clearer, and the codebase becomes more comprehensible.
-
-* Scalability: Composable functions contribute to scalable code. As a project grows, developers can easily extend and modify functionality by combining existing functions or introducing new composable functions. This scalability is crucial for managing large or complex code bases.
-
-* Testability: Composable functions facilitate unit testing, as each function can be tested independently. Testing smaller units of code is generally more straightforward than testing large, monolithic components. This promotes a robust testing strategy and ensures the reliability of the software.
+**Key takeaway:** async callbacks never interrupt running code. They wait until the call stack is empty. That's also why a long synchronous loop delays every timer and click handler on the page.
 
 ---
 
-### Conclusion:
+### 20. Promises and async/await
 
-Functions are the backbone of JavaScript, providing a powerful mechanism for code organization, reusability, and project structuring. By understanding the various aspects of functions, from basic syntax to advanced concepts like closures and functional programming, you'll be equipped to write more efficient and maintainable code. Dive in, experiment, and level up! Happy coding! 
+#### Promises
+
+A **Promise** is an object that stands for a value that isn't available yet. It's always in one of three states:
+
+* **pending:** the operation is still running
+* **fulfilled:** the operation succeeded and has a result
+* **rejected:** the operation failed and has an error
+
+Instead of taking a callback, the function *returns* a promise, and you attach handlers to it: `.then()` for the result and `.catch()` for errors.
+
+You create a promise with the built-in `Promise` constructor (using `new`, as in section 8). You give it a function with two parameters, `resolve` and `reject`, and call one of them to settle the promise:
+
+```javascript
+function fetchData() {
+  return new Promise((resolve, reject) => {
+    // Simulate a request that randomly succeeds or fails
+    setTimeout(() => {
+      const success = Math.random() > 0.5;
+
+      if (success) {
+        resolve({ name: "Alice", age: 25 }); // fulfill with data
+      } else {
+        reject(new Error("Operation failed!")); // reject with an error
+      }
+    }, 1000);
+  });
+}
+
+// fetchData is still a regular function. Calling it returns
+// a Promise, which we handle with .then() and .catch()
+fetchData()
+  .then((data) => console.log(data))
+  .catch((error) => console.error(error.message));
+```
+
+Tip: reject with an `Error` object rather than a plain string. It carries a stack trace and behaves consistently with `try...catch`.
+
+**Chaining fixes callback hell.** Each `.then()` returns a new promise, so steps can be chained in a flat list instead of nested. A single `.catch()` at the end handles an error from any step. (The placeholders from section 18 now return promises.)
+
+```javascript
+getUser(userId)
+  .then((user) => getOrders(user.id))
+  .then((orders) => getOrderDetails(orders[0].id))
+  .then((details) => console.log(details))
+  .catch((error) => console.error(error));
+```
+
+#### async/await
+
+`async`/`await` is syntax built on top of promises that makes asynchronous code read like synchronous code:
+
+* Putting `async` before a function makes it **always return a promise**.
+* `await` (allowed inside `async` functions, and at the top level of ES modules) **pauses that function** until the promise settles. Then it gives you the result, or throws the error.
+
+```javascript
+async function fetchDataAsync() {
+  try {
+    // fetchDataAsync pauses here until the promise settles;
+    // the rest of the program keeps running in the meantime
+    const data = await fetchData();
+    console.log(data);
+  } catch (error) {
+    // A rejected promise becomes a thrown error
+    console.error(error.message);
+  } finally {
+    console.log("Done");
+  }
+}
+
+fetchDataAsync();
+```
+
+The promise chain from above, rewritten with `async`/`await`, reads top to bottom like regular code:
+
+```javascript
+async function showOrderDetails(userId) {
+  try {
+    const user = await getUser(userId);
+    const orders = await getOrders(user.id);
+    const details = await getOrderDetails(orders[0].id);
+    console.log(details);
+  } catch (error) {
+    console.error(error);
+  }
+}
+```
+
+Because an `async` function always returns a promise, you need `await` or `.then()` to get its value:
+
+```javascript
+async function getNumber() {
+  return 42;
+}
+
+console.log(getNumber()); // Output: Promise { 42 } (not 42!)
+getNumber().then((n) => console.log(n)); // Output: 42
+```
+
+**Running tasks in parallel:** each `await` waits for its promise to finish before the next line starts. When operations don't depend on each other, start them together with `Promise.all` (placeholders again):
+
+```javascript
+async function loadDashboard() {
+  // Sequential: ~2 seconds if each request takes ~1 second
+  // const user = await fetchUser();
+  // const posts = await fetchPosts();
+
+  // Parallel: ~1 second, both requests run at the same time
+  const [user, posts] = await Promise.all([fetchUser(), fetchPosts()]);
+  console.log(user, posts);
+}
+```
+
+`Promise.all` rejects as soon as any of the promises rejects.
+
+#### Promises and the event loop
+
+Promise callbacks (`.then()`, `.catch()`, and the code after an `await`) don't go into the task queue from section 19. They go into a separate **microtask queue**, which has priority: every time the call stack empties, the event loop runs *all* pending microtasks before taking the next task, such as a `setTimeout` callback.
+
+```javascript
+console.log("1: sync");
+
+setTimeout(() => console.log("4: setTimeout (task)"), 0);
+
+Promise.resolve().then(() => console.log("3: promise (microtask)"));
+
+console.log("2: sync");
+
+// Output:
+// 1: sync
+// 2: sync
+// 3: promise (microtask)
+// 4: setTimeout (task)
+```
+
+The order is: synchronous code first, then microtasks (promises), then tasks (timers and events).
+
+---
+
+## Wrapping Up
+
+### 21. Common Mistakes
+
+A quick checklist of the bugs that catch people most often, with the section that explains each one:
+
+1. **Calling a function instead of passing it.** `addEventListener("click", handleClick())` runs `handleClick` immediately and passes its return value. Pass the function itself: `addEventListener("click", handleClick)`. (Sections 1 and 9)
+2. **Forgetting `return` in a block-body arrow function.** `(x) => { x * 2 }` returns `undefined`. Write `(x) => x * 2` or add `return`. (Section 1)
+3. **Returning an object from a one-line arrow function without parentheses.** `() => { id: 1 }` returns `undefined`. Write `() => ({ id: 1 })`. (Section 1)
+4. **Calling a function expression before it's defined.** Functions stored in `const` or `let` don't exist until their line runs. (Section 3)
+5. **Using arrow functions as object methods.** They don't get the object as `this`. Use method shorthand: `{ greet() { ... } }`. (Section 6)
+6. **Losing `this` when passing a method as a callback.** `setTimeout(user.greet, 100)` calls `greet` without its object. Use `user.greet.bind(user)` or `() => user.greet()`. (Sections 6 and 7)
+7. **Using `var` in a loop with async callbacks.** Every callback sees the final value. Use `let`. (Section 11)
+8. **Changing arguments in place.** Modifying an array or object that was passed in also changes the caller's data. Return a new copy instead. (Section 12)
+9. **Recursion that never reaches its base case.** It ends in `Maximum call stack size exceeded`. (Section 16)
+10. **Forgetting `await`.** `const data = fetchData();` gives you a pending promise, not the data. (Section 20)
+11. **Not handling rejections.** Every promise chain needs a `.catch()`, and every `await` that can fail needs a `try...catch` (or a caller that handles the error). (Section 20)
+
+---
+
+### Conclusion
+
+Functions are the backbone of JavaScript. They organize code into reusable pieces, they're values you can pass around and combine, they remember their surroundings through closures, and they drive everything asynchronous. With the concepts in this guide, from basic syntax to closures, composition, and async/await, you have the foundation to write code that is clean, predictable, and easy to maintain. Dive in, experiment with the examples, and level up! Happy coding!
