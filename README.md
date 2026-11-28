@@ -2,6 +2,8 @@
 
 *Essential notes by Renato Lins*
 
+![Repository Banner](./img/banner.jpg)
+
 JavaScript functions are the essential 20% of the language that delivers about 80% of the results. They let you bundle code into reusable pieces, and almost everything else in JavaScript (objects, events, asynchronous code) is built on top of them. In this guide, I'll share the essential points about functions, from basic syntax to closures and async/await, to help you understand the language better and build a foundation for good coding practices.
 
 **How to read this guide:** the sections build on each other, so reading them in order works best. Most snippets run as-is in Node.js or in a browser console. A few use placeholder functions (like `getUser`) or the DOM to illustrate an idea, and those are pointed out where they appear.
